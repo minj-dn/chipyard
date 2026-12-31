@@ -328,6 +328,27 @@ python3 $T/bench_csv.py -o results/bm_release logs/bm_release_*.log
   driver's whole table. Before each ELF the script waits for Enter: press
   CPU_RESET, then Enter. Boot Linux again afterwards (section 3.2).
 
+Examples with options (all options in 5.2):
+
+```bash
+T=notes/vcu118_port/profiling/tools
+# one driver: gemm only, the release table, groups 0 and 1, 21 reps
+BENCHES=gemm_bench $T/run_linux.sh release
+# one driver with fewer reps: conv only, 5 reps
+BENCHES=conv_bench REPS=5 $T/run_linux.sh release
+# two drivers, other counter groups: gemm and dma, groups 0, 2 and 3, 10 reps
+BENCHES="gemm_bench dma_bench" BGROUPS=0,2,3 REPS=10 $T/run_linux.sh release
+# timing only: dma, group 0, 3 reps (a quick check)
+BENCHES=dma_bench BGROUPS=0 REPS=3 $T/run_linux.sh release
+# CPU baseline for two sizes, 5 reps
+SIZES="16 64" REPS=5 $T/run_linux_cpu.sh release
+# bare metal, one driver (table rows and reps as built; no options)
+$T/run_bm.sh release:gemm
+```
+
+Each `run_linux.sh` call replaces the CSV files of the drivers it ran in
+`results/linux_<build>/` (section 6.4); the logs in `logs/` are kept.
+
 ### 5.2 Options
 
 | Option | Where | Default | Effect |
